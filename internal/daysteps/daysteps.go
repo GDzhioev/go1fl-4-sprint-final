@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/Yandex-Practicum/tracker/internal/spentcalories"
 )
 
 const (
@@ -35,7 +37,6 @@ func parsePackage(data string) (int, time.Duration, error) {
 	}
 
 	return steps, duration, nil
-
 }
 
 func DayActionInfo(data string, weight, height float64) string {
@@ -60,6 +61,5 @@ func DayActionInfo(data string, weight, height float64) string {
 
 	return fmt.Sprintf(
 		"Количество шагов: %d.\nДистанция составила %.2f км.\nВы сожгли %.2f ккал.",
-		steps, distanceKm, calories,
-	)
+		steps, distanceKm, calories)
 }

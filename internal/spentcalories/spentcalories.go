@@ -9,13 +9,13 @@ import (
 	"time"
 )
 
-// Основные константы, необходимые для расчетов.
+// Основные константы, необходимые для расчётов.
 const (
 	lenStep                    = 0.65 // средняя длина шага.
 	mInKm                      = 1000 // количество метров в километре.
 	minInH                     = 60   // количество минут в часе.
-	stepLengthCoefficient      = 0.45 // коэффициент для расчета длины шага на основе роста.
-	walkingCaloriesCoefficient = 0.5  // коэффициент для расчета калорий при ходьбе
+	stepLengthCoefficient      = 0.45 // коэффициент для расчёта длины шага на основе роста.
+	walkingCaloriesCoefficient = 0.5  // коэффициент для расчёта калорий при ходьбе
 )
 
 func parseTraining(data string) (int, string, time.Duration, error) {
@@ -60,6 +60,32 @@ func meanSpeed(steps int, height float64, duration time.Duration) float64 {
 	return distKm / durationHours
 }
 
+func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
+	if steps <= 0 || weight <= 0 || height <= 0 || duration <= 0 {
+		return 0, errors.New("некорректные входные параметры")
+	}
+
+	speed := meanSpeed(steps, height, duration)
+	durationMinutes := duration.Minutes()
+
+	calories := (weight * speed * durationMinutes) / minInH
+	return calories, nil
+}
+
+func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
+	if steps <= 0 || weight <= 0 || height <= 0 || duration <= 0 {
+		return 0, errors.New("некорректные входные параметры")
+	}
+
+	speed := meanSpeed(steps, height, duration)
+	durationMinutes := duration.Minutes()
+
+	baseCalories := (weight * speed * durationMinutes) / minInH
+	calories := baseCalories * walkingCaloriesCoefficient
+
+	return calories, nil
+}
+
 func TrainingInfo(data string, weight, height float64) (string, error) {
 	steps, activity, duration, err := parseTraining(data)
 	if err != nil {
@@ -90,35 +116,8 @@ func TrainingInfo(data string, weight, height float64) (string, error) {
 	durationHours := duration.Hours()
 
 	result := fmt.Sprintf(
-		("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f"),
-		activity, durationHours, distKm, speed, calories,
-	)
+		"Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f",
+		activity, durationHours, distKm, speed, calories)
 
 	return result, nil
-}
-
-func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	if steps <= 0 || weight <= 0 || height <= 0 || duration <= 0 {
-		return 0, errors.New("некорректные входные параметры: шаги, вес, рост и длительность должны быть больше 0")
-	}
-
-	speed := meanSpeed(steps, height, duration)
-	durationMinutes := duration.Minutes()
-
-	calories := (weight * speed * durationMinutes) / minInH
-	return calories, nil
-}
-
-func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	if steps <= 0 || weight <= 0 || height <= 0 || duration <= 0 {
-		return 0, errors.New("некорректные входные параметры: шаги, вес, рост и длительность должны быть больше 0")
-	}
-
-	speed := meanSpeed(steps, height, duration)
-	durationMinutes := duration.Minutes()
-
-	baseCalories := (weight * speed * durationMinutes) / minInH
-	calories := baseCalories * walkingCaloriesCoefficient
-
-	return calories, nil
 }
